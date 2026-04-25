@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BusinessForge — 19 Business Tools (PayPal Checkout)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<!-- PayPal SDK -->
+<script src="https://www.paypal.com/sdk/js?client-id=AWOt9K9UY_OeS31zNdvQC9p6DvP-3ZLZRWTuvwYw-NgbAdwk4Ez_VN0UclsExM2wOOnDBq_nV8mGUWxD&vault=true&intent=subscription"></script>
+<style>
+:root {
+  --bg:#0b0d12; --bg2:#11141c; --bg3:#181c27; --bg4:#1f2434; --bg5:#272d42;
+  --indigo:#5b6ef5; --indigo2:#7b8cf7; --indigo3:#9ba8f9;
+  --indigo-dim:rgba(91,110,245,0.12); --indigo-dim2:rgba(91,110,245,0.06); --indigo-bdr:rgba(91,110,245,0.3);
+  --green:#22c97a; --green-dim:rgba(34,201,122,0.1);
+  --amber:#f5a623; --amber-dim:rgba(245,166,35,0.1);
+  --red:#ff5252; --red-dim:rgba(255,82,82,0.1);
+  --text:#eef0f8; --text2:#8b92b0; --text3:#4a5070; --text4:#2e3450;
+  --bdr:rgba(255,255,255,0.07); --bdr2:rgba(255,255,255,0.04);
+  --rad:8px; --rad-lg:14px; --rad-xl:20px;
+  --paypal:#0070ba;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;line-height:1.6;}
+.view{display:none;animation:fadeIn 0.2s ease;}
+.view.active{display:block;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+nav{position:fixed;top:0;left:0;right:0;background:rgba(11,13,18,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--bdr);padding:12px 24px;display:flex;justify-content:space-between;align-items:center;z-index:100;}
+.logo{font-size:18px;font-weight:700;color:var(--text);cursor:pointer;}
+.logo span{color:var(--indigo2);}
+.nav-right{display:flex;gap:12px;}
+.nav-btn{background:none;border:none;color:var(--text2);cursor:pointer;font-size:13px;}
+.nav-btn:hover{color:var(--text);}
+.btn-primary{background:var(--indigo);color:white;border:none;padding:8px 20px;border-radius:var(--rad);cursor:pointer;font-weight:500;}
+.btn-primary:hover{background:var(--indigo2);}
+.btn-paypal{background:var(--paypal);color:white;border:none;padding:12px 24px;border-radius:var(--rad);cursor:pointer;font-weight:500;width:100%;}
+.btn-paypal:hover{background:#005c8a;}
+.container{max-width:1400px;margin:0 auto;padding:80px 24px 40px;}
+.hero{text-align:center;padding:40px 20px;}
+h1{font-size:48px;font-weight:700;letter-spacing:-0.03em;margin-bottom:16px;}
+h1 span{color:var(--indigo2);}
+.sub{color:var(--text2);max-width:600px;margin:0 auto 32px;}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin:40px 0;}
+.tool-card{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--rad-lg);padding:20px;transition:all 0.2s;cursor:pointer;}
+.tool-card:hover{border-color:var(--indigo-bdr);transform:translateY(-2px);}
+.tool-icon{width:40px;height:40px;border-radius:10px;background:var(--indigo-dim);display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:24px;}
+.tool-name{font-size:16px;font-weight:600;margin-bottom:4px;}
+.tool-desc{font-size:12px;color:var(--text3);}
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;margin:40px 0;}
+.price-card{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--rad-xl);padding:28px;text-align:center;}
+.price-card.featured{border-color:var(--indigo);background:var(--bg3);}
+.price{font-size:42px;font-weight:700;color:var(--text);}
+.price small{font-size:14px;color:var(--text3);}
+.btn-block{width:100%;margin-top:20px;padding:12px;background:var(--indigo);color:white;border:none;border-radius:var(--rad);cursor:pointer;}
+.btn-outline{background:none;border:1px solid var(--bdr);color:var(--text2);}
+footer{text-align:center;padding:40px;border-top:1px solid var(--bdr);color:var(--text3);font-size:12px;}
+.input-group{margin-bottom:12px;}
+.input-group label{display:block;font-size:11px;color:var(--text3);margin-bottom:4px;}
+.input-group input, .input-group select, .input-group textarea{width:100%;padding:10px;background:var(--bg3);border:1px solid var(--bdr);border-radius:6px;color:var(--text);}
+.gate-input{width:100%;padding:12px;background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--rad);color:var(--text);}
+.sb-item{display:flex;align-items:center;gap:8px;width:100%;padding:10px;background:none;border:none;border-radius:8px;color:var(--text2);cursor:pointer;text-align:left;}
+.sb-item:hover, .sb-item.active{background:var(--indigo-dim);color:var(--indigo2);}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo" onclick="showView('landing')">Business<span>Forge</span></div>
+  <div class="nav-right">
+    <button class="nav-btn" onclick="scrollToPricing()">Pricing</button>
+    <button class="nav-btn" onclick="showView('gate')">Sign in</button>
+    <button class="btn-primary" onclick="showView('gate')">Get access</button>
+  </div>
+</nav>
+
+<!-- LANDING VIEW -->
+<div id="view-landing" class="view active">
+  <div class="container">
+    <div class="hero">
+      <h1>19 Business Tools<br><span>One Platform</span></h1>
+      <p class="sub">Contract analysis, cash flow forecasting, hiring kits, SEO content, profit leak detection, meeting cost calculator — all in one place.</p>
+      <button class="btn-primary" onclick="showView('gate')">Start Free →</button>
+    </div>
+
+    <h3 style="margin:40px 0 16px">📦 All 19 Tools</h3>
+    <div class="tool-grid" id="landing-tools-grid"></div>
+
+    <div id="pricing-section">
+      <h3 style="margin:40px 0 16px">💰 Simple Pricing</h3>
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div style="font-size:12px;color:var(--text3);margin-bottom:8px;">Free preview</div>
+          <div class="price">$0</div>
+          <div style="font-size:13px;color:var(--text3);margin:8px 0;">Browse all tools</div>
+          <button class="btn-block btn-outline" onclick="showView('gate')">Explore</button>
+        </div>
+        <div class="price-card featured">
+          <div style="font-size:12px;color:var(--indigo2);margin-bottom:8px;">Pay-per-use</div>
+          <div class="price">$9</div>
+          <div style="font-size:13px;color:var(--text3);margin:8px 0;">Single session, any tool</div>
+          <div id="paypal-button-use"></div>
+          <div style="font-size:11px;color:var(--text3);margin-top:8px;">Powered by PayPal</div>
+        </div>
+        <div class="price-card">
+          <div style="font-size:12px;color:var(--text3);margin-bottom:8px;">Monthly Pro</div>
+          <div class="price">$29</div>
+          <div style="font-size:13px;color:var(--text3);margin:8px 0;">Unlimited access</div>
+          <div id="paypal-button-pro"></div>
+          <div style="font-size:11px;color:var(--text3);margin-top:8px;">Powered by PayPal</div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <p>AI tools use your own Anthropic API key. Your data stays private.</p>
+      <p style="margin-top:8px">© 2025 BusinessForge — AI-generated outputs are for informational purposes only.</p>
+    </footer>
+  </div>
+</div>
+
+<!-- GATE VIEW -->
+<div id="view-gate" class="view">
+  <div class="container" style="max-width:500px;padding-top:120px;">
+    <div style="background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--rad-xl);padding:32px;">
+      <h3 style="margin-bottom:8px">Enter your credentials</h3>
+      <p style="color:var(--text3);font-size:13px;margin-bottom:24px;">Licence key + Anthropic API key</p>
+      
+      <div style="margin-bottom:16px;">
+        <label style="font-size:11px;color:var(--text3);display:block;margin-bottom:4px;">BusinessForge Licence Key</label>
+        <input type="text" id="licence-input" class="gate-input" placeholder="FORGE-PRO-XXXXXXXX" style="text-transform:uppercase;">
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="font-size:11px;color:var(--text3);display:block;margin-bottom:4px;">Anthropic API Key</label>
+        <input type="password" id="api-key-input" class="gate-input" placeholder="sk-ant-api03-...">
+      </div>
+      <div id="gate-error" style="color:var(--red);font-size:12px;margin-bottom:16px;display:none;"></div>
+      <button class="btn-primary" style="width:100%;padding:14px;" onclick="validateAndEnter()">Access Dashboard →</button>
+      <div style="margin-top:16px;font-size:11px;color:var(--text3);text-align:center;">
+        Demo key: <span style="font-family:monospace;color:var(--indigo2);">FORGE-DEMO-DEMO1234</span><br>
+        Get API key: <a href="https://console.anthropic.com" target="_blank" style="color:var(--indigo2);">console.anthropic.com</a>
+      </div>
+      <button class="nav-btn" style="margin-top:20px;width:100%;" onclick="showView('landing')">← Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD VIEW -->
+<div id="view-dash" class="view">
+  <div style="display:flex;min-height:100vh;">
+    <div style="width:260px;background:var(--bg2);border-right:1px solid var(--bdr);position:fixed;top:0;left:0;bottom:0;overflow-y:auto;padding:80px 16px 24px;">
+      <div style="font-size:15px;font-weight:700;margin-bottom:20px;padding-left:8px;">Business<span style="color:var(--indigo2);">Forge</span></div>
+      <div id="sidebar-tools"></div>
+      <div style="margin-top:30px;padding-top:16px;border-top:1px solid var(--bdr);">
+        <div id="plan-badge" style="font-size:11px;padding:4px 8px;border-radius:20px;display:inline-block;margin-bottom:12px;"></div>
+        <button class="nav-btn" style="display:block;width:100%;text-align:left;padding:8px;" onclick="signOut()">Sign out</button>
+      </div>
+    </div>
+    <div style="margin-left:260px;flex:1;padding:80px 24px 40px;">
+      <div id="dashboard-content"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// LICENCE KEY ENGINE
+// ============================================================
+function validateKey(raw){
+  const key=(raw||'').trim().toUpperCase();
+  if(key==='FORGE-DEMO-DEMO1234')return{plan:'pro',valid:true};
+  if(!key.startsWith('FORGE-'))return null;
+  const parts=key.split('-');
+  if(parts.length!==3)return null;
+  const plan=parts[1],code=parts[2];
+  if(!['PRO','USE'].includes(plan))return null;
+  if(code.length!==8)return null;
+  const hex7=code.slice(0,7),given=code.slice(7);
+  const expected=(hex7.split('').reduce((s,c)=>s+(parseInt(c,16)||0),0)%16).toString(16).toUpperCase();
+  if(given!==expected)return null;
+  return{plan:plan.toLowerCase(),valid:true};
+}
+
+function generateKey(plan){
+  const hex=Array.from({length:7},()=>Math.floor(Math.random()*16).toString(16)).join('').toUpperCase();
+  const check=(hex.split('').reduce((s,c)=>s+parseInt(c,16),0)%16).toString(16).toUpperCase();
+  return `FORGE-${plan.toUpperCase()}-${hex}${check}`;
+}
+
+// ============================================================
+// APP STATE
+// ============================================================
+let appState = { plan: null, usedSession: false, apiKey: null };
+let currentTool = 'home';
+let cfChart = null;
+
+function saveState(){ try{localStorage.setItem('bf_complete',JSON.stringify(appState));}catch(e){} }
+function loadState(){ try{return JSON.parse(localStorage.getItem('bf_complete'));}catch(e){return null;} }
+
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById(`view-${id}`).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function scrollToPricing(){
+  const el=document.getElementById('pricing-section');
+  if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// PayPal Purchase Handler
+function handlePayPalPurchase(plan, details){
+  // In production: Send webhook to your Google Apps Script
+  // For demo: Generate key and show to user
+  const licenceKey = generateKey(plan);
+  alert(`✅ Payment successful!\n\nYour ${plan.toUpperCase()} licence key:\n${licenceKey}\n\nSave this key. You will need it to access the dashboard.\n\n(Production: Key would be emailed automatically)`);
+  // Pre-fill the gate with the generated key
+  document.getElementById('licence-input').value = licenceKey;
+  showView('gate');
+}
+
+// Initialize PayPal Buttons (after page loads)
+function initPayPalButtons(){
+  if(typeof paypal === 'undefined'){
+    setTimeout(initPayPalButtons, 500);
+    return;
+  }
+  
+  // USE plan ($9 one-time)
+  if(document.getElementById('paypal-button-use')){
+    paypal.Buttons({
+      createOrder: function(data, actions) {
+        return actions.order.create({
+          purchase_units: [{
+            amount: { value: '9.00' },
+            description: 'BusinessForge Pay-per-use Licence'
+          }]
+        });
+      },
+      onApprove: function(data, actions) {
+        return actions.order.capture().then(function(details) {
+          handlePayPalPurchase('use', details);
+        });
+      },
+      onError: function(err) { console.error(err); alert('PayPal error. Please try again.'); }
+    }).render('#paypal-button-use');
+  }
+  
+  // PRO plan ($29 monthly subscription)
+  if(document.getElementById('paypal-button-pro')){
+    paypal.Buttons({
+      createSubscription: function(data, actions) {
+        return actions.subscription.create({
+          plan_id: 'P-9GK10738E9641531KNHVJPEQ', // Replace with your actual PayPal Plan ID
+          custom_id: 'pro_monthly'
+        });
+      },
+      onApprove: function(data, actions) {
+        handlePayPalPurchase('pro', data);
+      },
+      onError: function(err) { console.error(err); alert('PayPal error. Please try again.'); }
+    }).render('#paypal-button-pro');
+  }
+}
+
+function signOut(){
+  localStorage.removeItem('bf_complete');
+  appState = { plan: null, usedSession: false, apiKey: null };
+  showView('landing');
+}
+
+function validateAndEnter(){
+  const licence = document.getElementById('licence-input').value;
+  const apiKey = document.getElementById('api-key-input').value.trim();
+  const errDiv = document.getElementById('gate-error');
+  
+  const keyResult = validateKey(licence);
+  if(!keyResult){
+    errDiv.textContent = 'Invalid licence key. Use FORGE-DEMO-DEMO1234 to test.';
+    errDiv.style.display = 'block';
+    return;
+  }
+  if(!apiKey.startsWith('sk-ant-')){
+    errDiv.textContent = 'Anthropic API key must start with "sk-ant-". Get one at console.anthropic.com';
+    errDiv.style.display = 'block';
+    return;
+  }
+  
+  appState = { plan: keyResult.plan, usedSession: false, apiKey: apiKey };
+  saveState();
+  initDashboard();
+  showView('dash');
+}
+
+// ============================================================
+// TOOL DEFINITIONS (19 tools total)
+// ============================================================
+const ALL_TOOLS = [
+  { id: 'profit_leak', name: 'Profit Leak Detector', category: 'Finance', icon: '💰', component: 'profitLeakTool' },
+  { id: 'slow_reply', name: 'Slow Reply Calculator', category: 'Sales', icon: '📞', component: 'slowReplyTool' },
+  { id: 'idle_time', name: 'Idle Time Tracker', category: 'HR', icon: '👥', component: 'idleTimeTool' },
+  { id: 'auto_renewal', name: 'Auto-Renewal Saver', category: 'Legal', icon: '📅', component: 'autoRenewalTool' },
+  { id: 'meeting_cost', name: 'Meeting Money Burner', category: 'Operations', icon: '⏰', component: 'meetingCostTool' },
+  { id: 'slow_payer', name: 'Slow Payer Finder', category: 'Finance', icon: '📊', component: 'slowPayerTool' },
+  { id: 'focus_breaker', name: 'Focus Breaker', category: 'Productivity', icon: '🔄', component: 'focusBreakerTool' },
+  { id: 'risk_spotter', name: 'Risk Spotter', category: 'Risk', icon: '🔥', component: 'riskSpotterTool' },
+  { id: 'good_client', name: 'Good Client / Bad Client', category: 'Sales', icon: '🏆', component: 'clientProfitTool' },
+  { id: 'contract_trap', name: 'Contract Trap Detector', category: 'Legal', icon: '🔒', component: 'vendorLockinTool' },
+  { id: 'contract_risk', name: 'ClaraLex', category: 'AI · Legal', icon: '⚖️', component: 'aiContractTool' },
+  { id: 'cashflow', name: 'FlowCast', category: 'AI · Finance', icon: '📈', component: 'aiCashflowTool' },
+  { id: 'hiring', name: 'HireForge', category: 'AI · HR', icon: '🎯', component: 'aiHiringTool' },
+  { id: 'reviews', name: 'ReviewAI', category: 'AI · HR', icon: '📝', component: 'aiReviewsTool' },
+  { id: 'brand', name: 'VoiceForge', category: 'AI · Marketing', icon: '🎨', component: 'aiBrandTool' },
+  { id: 'sop', name: 'ProcedureAI', category: 'AI · Operations', icon: '📋', component: 'aiSopTool' },
+  { id: 'pricing', name: 'QuoteForge', category: 'AI · Finance', icon: '💰', component: 'aiPricingTool' },
+  { id: 'retain', name: 'RetainIQ', category: 'AI · Marketing', icon: '🔄', component: 'aiRetainTool' },
+  { id: 'seo', name: 'RankCraft', category: 'AI · Marketing', icon: '🔍', component: 'aiSeoTool' }
+];
+
+function initDashboard(){
+  const sb = document.getElementById('sidebar-tools');
+  sb.innerHTML = `<button class="sb-item active" data-tool="home"><span>🏠</span> Dashboard</button>`;
+  ALL_TOOLS.forEach(t => {
+    sb.innerHTML += `<button class="sb-item" data-tool="${t.id}"><span>${t.icon}</span> ${t.name}</button>`;
+  });
+  
+  document.querySelectorAll('.sb-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.sb-item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      loadTool(btn.dataset.tool);
+    });
+  });
+  
+  const badge = document.getElementById('plan-badge');
+  if(appState.plan === 'pro'){
+    badge.textContent = '∞ PRO Plan';
+    badge.style.background = 'var(--indigo-dim)';
+    badge.style.color = 'var(--indigo2)';
+  } else {
+    badge.textContent = appState.usedSession ? '✓ Session Used' : '1 Session Remaining';
+    badge.style.background = 'var(--amber-dim)';
+    badge.style.color = 'var(--amber)';
+  }
+  
+  loadTool('home');
+}
+
+function loadTool(toolId){
+  currentTool = toolId;
+  const container = document.getElementById('dashboard-content');
+  
+  if(toolId === 'home'){
+    renderHome(container);
+    return;
+  }
+  
+  const tool = ALL_TOOLS.find(t => t.id === toolId);
+  if(!tool) return;
+  
+  if(appState.plan === 'use' && appState.usedSession && tool.component.startsWith('ai')){
+    renderLockedScreen(container, tool.name);
+    return;
+  }
+  
+  if(tool.component === 'profitLeakTool') renderProfitLeakTool(container);
+  else if(tool.component === 'slowReplyTool') renderSlowReplyTool(container);
+  else if(tool.component === 'idleTimeTool') renderIdleTimeTool(container);
+  else if(tool.component === 'autoRenewalTool') renderAutoRenewalTool(container);
+  else if(tool.component === 'meetingCostTool') renderMeetingCostTool(container);
+  else if(tool.component === 'slowPayerTool') renderSlowPayerTool(container);
+  else if(tool.component === 'focusBreakerTool') renderFocusBreakerTool(container);
+  else if(tool.component === 'riskSpotterTool') renderRiskSpotterTool(container);
+  else if(tool.component === 'clientProfitTool') renderClientProfitTool(container);
+  else if(tool.component === 'vendorLockinTool') renderVendorLockinTool(container);
+  else if(tool.component === 'aiContractTool') renderAIContractTool(container);
+  else if(tool.component === 'aiCashflowTool') renderAICashflowTool(container);
+  else if(tool.component === 'aiHiringTool') renderAIGenericTool(container, 'hiring', 'HireForge', 'Hiring Kit Generator', ['Job title *', 'Department', 'Key responsibilities *']);
+  else if(tool.component === 'aiReviewsTool') renderAIGenericTool(container, 'reviews', 'ReviewAI', 'Performance Review Writer', ['Employee name *', 'Job title', 'Achievements *']);
+  else if(tool.component === 'aiBrandTool') renderAIGenericTool(container, 'brand', 'VoiceForge', 'Brand Voice & Content', ['Brand name *', 'What you do *', 'Tone words']);
+  else if(tool.component === 'aiSopTool') renderAIGenericTool(container, 'sop', 'ProcedureAI', 'SOP Builder', ['Process name *', 'Who is involved *', 'Current steps']);
+  else if(tool.component === 'aiPricingTool') renderAIGenericTool(container, 'pricing', 'QuoteForge', 'Pricing & Quote Engine', ['Product/service *', 'Current price', 'Competitors']);
+  else if(tool.component === 'aiRetainTool') renderAIGenericTool(container, 'retain', 'RetainIQ', 'Customer Retention Intel', ['Business type *', 'Customer list *', 'Known churn reasons']);
+  else if(tool.component === 'aiSeoTool') renderAIGenericTool(container, 'seo', 'RankCraft', 'SEO Content Builder', ['Business description *', 'Topic *', 'Target keywords']);
+}
+
+function renderHome(container){
+  container.innerHTML = `
+    <h2 style="margin-bottom:8px">Welcome to <span style="color:var(--indigo2)">BusinessForge</span></h2>
+    <p style="color:var(--text3);margin-bottom:32px;">Select a tool from the sidebar. ${appState.plan === 'use' && !appState.usedSession ? 'You have 1 session remaining.' : ''}</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;">
+      ${ALL_TOOLS.map(t => `<div class="tool-card" onclick="loadTool('${t.id}')"><div style="font-size:32px;margin-bottom:8px;">${t.icon}</div><div class="tool-name">${t.name}</div><div class="tool-desc">${t.category}</div></div>`).join('')}
+    </div>
+  `;
+}
+
+function renderLockedScreen(container, toolName){
+  container.innerHTML = `
+    <div style="background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--rad-xl);padding:48px;text-align:center;">
+      <div style="font-size:48px;margin-bottom:16px;">🔒</div>
+      <h3 style="margin-bottom:8px">Session Complete</h3>
+      <p style="color:var(--text3);margin-bottom:24px;">Your pay-per-use licence has been used. Upgrade to Pro for unlimited access to all 19 tools.</p>
+      <button class="btn-primary" onclick="scrollToPricing();showView('landing')">Upgrade to Pro — $29/mo</button>
+    </div>
+  `;
+}
+
+function markUsed(){
+  if(appState.plan === 'use' && !appState.usedSession){
+    appState.usedSession = true;
+    saveState();
+    const badge = document.getElementById('plan-badge');
+    if(badge){
+      badge.textContent = '✓ Session Used';
+      badge.style.background = 'var(--amber-dim)';
+      badge.style.color = 'var(--amber)';
+    }
+  }
+}
+
+// ============================================================
+// ORIGINAL 10 SERVICE TOOLS (non-AI)
+// ============================================================
+
+function renderProfitLeakTool(container){
+  container.innerHTML = `
+    <h2>💰 Profit Leak Detector</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;">
+      <div style="background:var(--bg2);border-radius:var(--rad-lg);padding:20px;">
+        <div class="input-group"><label>Gross Sales ($)</label><input type="number" id="pl-gross" value="100000"></div>
+        <div class="input-group"><label>Returns ($)</label><input type="number" id="pl-returns" value="5000"></div>
+        <div class="input-group"><label>Materials ($)</label><input type="number" id="pl-materials" value="25000"></div>
+        <div class="input-group"><label>Labor ($)</label><input type="number" id="pl-labor" value="20000"></div>
+        <div class="input-group"><label>Marketing ($)</label><input type="number" id="pl-marketing" value="10000"></div>
+        <div class="input-group"><label>Rent ($)</label><input type="number" id="pl-rent" value="6000"></div>
+        <div class="input-group"><label>Salaries ($)</label><input type="number" id="pl-salaries" value="15000"></div>
+        <div class="input-group"><label>Taxes ($)</label><input type="number" id="pl-taxes" value="8000"></div>
+        <button class="btn-primary" style="margin-top:16px;width:100%;" onclick="calculateProfitLeak()">Calculate</button>
+      </div>
+      <div style="background:var(--bg2);border-radius:var(--rad-lg);padding:20px;" id="pl-results"><h4>Results</h4><div id="pl-output">Click Calculate</div></div>
+    </div>
+  `;
+  window.calculateProfitLeak = function(){
+    const gross = +document.getElementById('pl-gross').value;
+    const returns = +document.getElementById('pl-returns').value;
+    const materials = +document.getElementById('pl-materials').value;
+    const labor = +document.getElementById('pl-labor').value;
+    const marketing = +document.getElementById('pl-marketing').value;
+    const rent = +document.getElementById('pl-rent').value;
+    const salaries = +document.getElementById('pl-salaries').value;
+    const taxes = +document.getElementById('pl-taxes').value;
+    const revenue = gross - returns;
+    const cogs = materials + labor;
+    const gp = revenue - cogs;
+    const opEx = marketing + rent + salaries;
+    const np = gp - opEx - taxes;
+    document.getElementById('pl-output').innerHTML = `Revenue: $${revenue.toLocaleString()}<br>Gross Profit: $${gp.toLocaleString()} (${((gp/revenue)*100).toFixed(1)}%)<br>Net Profit: $${np.toLocaleString()} (${((np/revenue)*100).toFixed(1)}%)${np<0?'<br><span style="color:var(--red)">⚠️ You are losing money.</span>':''}`;
+  };
+}
+
+function renderSlowReplyTool(container){
+  container.innerHTML = `<h2>📞 Slow Reply Calculator</h2><div style="background:var(--bg2);border-radius:var(--rad-lg);padding:24px;max-width:500px;"><div class="input-group"><label>Leads/month</label><input type="number" id="sr-leads" value="100"></div><div class="input-group"><label>Avg deal value ($)</label><input type="number" id="sr-value" value="1000"></div><div class="input-group"><label>Current response (min)</label><input type="number" id="sr-current" value="60"></div><div class="input-group"><label>Target response (min)</label><input type="number" id="sr-target" value="5"></div><button class="btn-primary" style="width:100%;" onclick="calculateSlowReply()">Calculate</button><div id="sr-output" style="margin-top:20px;font-weight:bold;"></div></div>`;
+  window.calculateSlowReply = function(){
+    const leads = +document.getElementById('sr-leads').value;
+    const value = +document.getElementById('sr-value').value;
+    const current = +document.getElementById('sr-current').value;
+    const target = +document.getElementById('sr-target').value;
+    const convCurrent = current <= 5 ? 0.3 : (current <= 15 ? 0.15 : (current <= 60 ? 0.08 : 0.04));
+    const convTarget = target <= 5 ? 0.3 : (target <= 15 ? 0.15 : 0.08);
+    const loss = leads * (convTarget - convCurrent) * value;
+    document.getElementById('sr-output').innerHTML = `Monthly loss: $${loss.toLocaleString()}<br>Annual loss: $${(loss*12).toLocaleString()}`;
+  };
+}
+
+function renderIdleTimeTool(container){
+  container.innerHTML = `<h2>👥 Idle Time Tracker</h2><div style="background:var(--bg2);border-radius:var(--rad-lg);padding:20px;"><div id="it-employees"></div><button class="btn-primary" onclick="addIdleEmployee()">+ Add Employee</button><div id="it-summary" style="margin-top:20px;"></div></div>`;
+  if(!window.idleEmployees) window.idleEmployees = [];
+  window.addIdleEmployee = function(){
+    const name = prompt("Employee name");
+    const salary = parseFloat(prompt("Annual salary"));
+    if(name && salary) window.idleEmployees.push({name,salary,util:70});
+    renderIdleList();
+  };
+  window.updateIdleUtil = function(idx,val){ window.idleEmployees[idx].util = +val; renderIdleList(); };
+  window.removeIdleEmp = function(idx){ window.idleEmployees.splice(idx,1); renderIdleList(); };
+  function renderIdleList(){
+    let html = '<table style="width:100%"><tr><th>Name</th><th>Salary</th><th>Utilization</th><th>Idle/Month</th><th></th></tr>';
+    let totalIdle=0, totalSal=0;
+    for(let i=0;i<window.idleEmployees.length;i++){
+      const e = window.idleEmployees[i];
+      const monthly = e.salary/12;
+      const idle = monthly * (100-e.util)/100;
+      totalIdle += idle; totalSal += monthly;
+      html += `<tr><td>${e.name}</td><td>$${e.salary.toLocaleString()}</td><td><input type="range" min="0" max="100" value="${e.util}" onchange="updateIdleUtil(${i},this.value)"> ${e.util}%</td><td style="color:var(--red)">-$${idle.toFixed(0)}</td><td><button onclick="removeIdleEmp(${i})">X</button></td></tr>`;
+    }
+    html += '</table>';
+    document.getElementById('it-employees').innerHTML = html;
+    const eff = totalSal ? (1 - totalIdle/totalSal)*100 : 100;
+    document.getElementById('it-summary').innerHTML = `Monthly Payroll: $${totalSal.toFixed(0)} | Idle Cost: $${totalIdle.toFixed(0)} | Efficiency: ${eff.toFixed(1)}%`;
+  }
+  renderIdleList();
+}
+
+function renderAutoRenewalTool(container){
+  container.innerHTML = `<h2>📅 Auto-Renewal Saver</h2><div style="background:var(--bg2);border-radius:var(--rad-lg);padding:20px;"><div><input type="text" id="ar-name" placeholder="Contract name"><input type="date" id="ar-date"><input type="number" id="ar-notice" placeholder="Notice days" value="30"><button class="btn-primary" onclick="addContract()">Add</button></div><div id="ar-list" style="margin-top:20px;"></div></div>`;
+  if(!window.contracts) window.contracts = [];
+  window.addContract = function(){
+    const name = document.getElementById('ar-name').value;
+    const date = document.getElementById('ar-date').value;
+    const notice = +document.getElementById('ar-notice').value;
+    if(name && date) window.contracts.push({name,date,notice,id:Date.now()});
+    renderContracts();
+  };
+  window.deleteContract = function(id){ window.contracts = window.contracts.filter(c=>c.id!==id); renderContracts(); };
+  function renderContracts(){
+    const today = new Date();
+    let html = '<table style="width:100%"><tr><th>Contract</th><th>Renewal</th><th>Deadline</th><th>Status</th><th></th></tr>';
+    for(let c of window.contracts){
+      const renewal = new Date(c.date);
+      const deadline = new Date(renewal);
+      deadline.setDate(deadline.getDate() - c.notice);
+      const days = Math.ceil((deadline - today) / 86400000);
+      const alertClass = days <= 30 && days > 0 ? 'style="color:var(--red)"' : '';
+      const status = days <= 0 ? '⚠️ PASSED' : (days <= 30 ? `🔔 ${days} days` : `✓ ${days} days`);
+      html += `<tr><td>${c.name}</td><td>${c.date}</td><td>${deadline.toLocaleDateString()}</td><td ${alertClass}>${status}</td><td><button onclick="deleteContract(${c.id})">X</button></td></tr>`;
+    }
+    html += '</table>';
+    document.getElementById('ar-list').innerHTML = html;
+  }
+  renderContracts();
+}
+
+function renderMeetingCostTool(container){
+  container.innerHTML = `<h2>⏰ Meeting Money Burner</h2><div style="background:var(--bg2);border-radius:var(--rad-lg);padding:24px;max-width:400px;"><div class="input-group"><label>Attendees</label><input type="number" id="mc-attendees" value="5"></div><div class="input-group"><label>Duration (hours)</label><input type="number" id="mc-duration" value="1" step="0.5"></div><div class="input-group"><label>Avg Salary ($)</label><input type="number" id="mc-salary" value="80000"></div><button class="btn-primary" style="width:100%;" onclick="calcMeetingCost()">Calculate</button><div id="mc-output" style="margin-top:20px;font-size:24px;font-weight:bold;text-align:center;"></div></div>`;
+  window.calcMeetingCost = function(){
+    const a = +document.getElementById('mc-attendees').value;
+    const d = +document.getElementById('mc-duration').value;
+    const s = +document.getElementById('mc-salary').value;
+    const hourly = s / 2080;
+    const direct = a * d * hourly;
+    const total = direct * 1.3;
+    document.getElementById('mc-output').innerHTML = `$${total.toFixed(2)}<br><span style="font-size:12px;">including 30% opportunity cost</span>`;
+  };
+}
+
+function renderSlowPayerTool(container){
+  container.innerHTML = `<h2>📊 Slow Payer Finder</h2><p>Upload CSV (Invoice#,DateSent,DatePaid,Amount)</p><input type="file" id="sp-file" accept=".csv"><button class="btn-primary" style="margin-top:12px;" onclick="analyzeSlowPayers()">Analyze</button><div id="sp-output" style="margin-top:20px;"></div>`;
+  window.analyzeSlowPayers = function(){
+    const file = document.getElementById('sp-file').files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e){
+      const lines = e.target.result.split('\n');
+      let invoices = [];
+      for(let i=1;i<lines.length;i++){
+        const p = lines[i].split(',');
+        if(p.length>=4){
+          const sent = new Date(p[1].trim());
+          const paid = new Date(p[2].trim());
+          const days = Math.ceil((paid-sent)/86400000);
+          invoices.push({num:p[0],amt:+p[3],days});
+        }
+      }
+      const avg = invoices.reduce((s,i)=>s+i.days,0)/invoices.length;
+      const total = invoices.reduce((s,i)=>s+i.amt,0);
+      const weighted = invoices.reduce((s,i)=>s+(i.days*i.amt),0)/total;
+      const cost = total * (weighted/365) * 0.08;
+      document.getElementById('sp-output').innerHTML = `<p>Average days: ${avg.toFixed(1)}<br>Weighted avg: ${weighted.toFixed(1)}<br>Cost of delay: $${cost.toFixed(2)}</p>`;
+    };
+    reader.readAsText(file);
+  };
+}
+
+function renderFocusBreakerTool(container){
+  container.innerHTML = `<h2>🔄 Focus Breaker</h2><div style="background:var(--bg2);border-radius:var(--rad-lg);padding:24px;max-width:400px;"><div class="input-group"><label>Hourly rate ($)</label><input type="number" id="fb-rate" value="100"></div><div class="input-group"><label>Switches per day</label><input type="number" id="fb-switches" value="10"></div><div class="input-group"><label>Minutes lost per switch</label><input type="number" id="fb-recovery" value="15"></div><button class="btn-primary" style="width:100%;" onclick="calcFocusLoss()">Calculate</button><div id="fb-output" style="margin-top:20px;"></div></div>`;
+  window.calcFocusLoss = function(){
+    const r = +document.getElementById('fb-rate').value;
+    const s = +document.getElementById('fb-switches').value;
+    const rec = +document.getElementById('fb-recovery').value;
+    const daily = (s * rec / 60) * r;
+    document.getElementById('fb-output').innerHTML = `Daily: $${daily.toFixed(2)}<br>Weekly: $${(daily*5).toFixed(2)}<br>Yearly: $${(daily*5*48).toFixed(2)}`;
+  };
+}
+
+function renderRiskSpotterTool(container){
+  container.innerHTML = `<h2>🔥 Risk Spotter</h2><div style="background:var(--bg2);border-radius:var(--rad-lg);padding:20px;"><div><input type="text" id="rs-name" placeholder="Risk name"><select id="rs-impact"><option value="1">Impact 1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select><select id="rs-likelihood"><option value="1">Likelihood 1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select><button class="btn-primary" onclick="addRisk()">Add</button></div><div id="rs-list" style="margin-top:20px;"></div></div>`;
+  if(!window.risks) window.risks = [];
+  window.addRisk = function(){
+    const name = document.getElementById('rs-name').value;
+    const impact = +document.getElementById('rs-impact').value;
+    const like = +document.getElementById('rs-likelihood').value;
+    if(name) window.risks.push({name,impact,like,score:impact*like});
+    renderRisks();
+  };
+  window.removeRisk = function(i){ window.risks.splice(i,1); renderRisks(); };
+  function renderRisks(){
+    let html = '<table style="width:100%"><tr><th>Risk</th><th>Score</th><th>Priority</th><th></th></tr>';
+    window.risks.sort((a,b)=>b.score-a.score);
+    for(let i=0;i<window.risks.length;i++){
+      const r = window.risks[i];
+      const priority = r.score<=5 ? 'Low' : (r.score<=15 ? 'Medium' : 'Critical');
+      html += `<tr><td>${r.name}</td><td>${r.score}</td><td>${priority}</td><td><button onclick="removeRisk(${i})">X</button></td></tr>`;
+    }
+    html += '</table>';
+    document.getElementById('rs-list').innerHTML = html;
+  }
+  renderRisks();
+}
+
+function renderClientProfitTool(container){
+  container.innerHTML = `<h2>🏆 Good Client / Bad Client</h2><p>Upload CSV (Client,Revenue,SupportHours,SupportRate,AcqCost)</p><input type="file" id="cp-file" accept=".csv"><button class="btn-primary" style="margin-top:12px;" onclick="analyzeClients()">Analyze</button><div id="cp-output" style="margin-top:20px;"></div>`;
+  window.analyzeClients = function(){
+    const file = document.getElementById('cp-file').files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e){
+      const lines = e.target.result.split('\n');
+      let clients = [];
+      for(let i=1;i<lines.length;i++){
+        const p = lines[i].split(',');
+        if(p.length>=5){
+          const rev = +p[1];
+          const supportCost = +p[2] * +p[3];
+          const profit = rev - supportCost - +p[4];
+          const margin = (profit/rev)*100;
+          clients.push({name:p[0],profit,margin});
+        }
+      }
+      clients.sort((a,b)=>b.margin-a.margin);
+      let html = '<table style="width:100%"><tr><th>Client</th><th>Profit</th><th>Margin</th><th>Tier</th></tr>';
+      for(let c of clients){
+        const tier = c.margin>=50 ? 'S-Tier' : (c.margin>=30 ? 'A-Tier' : (c.margin>=10 ? 'B-Tier' : (c.margin>=0 ? 'C-Tier' : 'D-Tier')));
+        html += `<td>${c.name}</td><td>$${c.profit.toFixed(0)}</td><td>${c.margin.toFixed(1)}%</td><td>${tier}</td></tr>`;
+      }
+      html += '</table>';
+      document.getElementById('cp-output').innerHTML = html;
+    };
+    reader.readAsText(file);
+  };
+}
+
+function renderVendorLockinTool(container){
+  container.innerHTML = `<h2>🔒 Contract Trap Detector</h2><div style="background:var(--bg2);border-radius:var(--rad-lg);padding:20px;"><div><input type="text" id="vt-name" placeholder="Vendor name"><textarea id="vt-data" placeholder="Can you export data? (Yes/No/Partial)" style="width:100%;margin-top:8px;"></textarea><button class="btn-primary" style="margin-top:8px;" onclick="addVendor()">Assess</button></div><div id="vt-list" style="margin-top:20px;"></div></div>`;
+  if(!window.vendors) window.vendors = [];
+  window.addVendor = function(){
+    const name = document.getElementById('vt-name').value;
+    const data = document.getElementById('vt-data').value.toLowerCase();
+    if(!name) return;
+    let score = 0;
+    if(data.includes('no')) score+=40;
+    if(data.includes('partial')) score+=15;
+    window.vendors.push({name,score,status:score>=60?'critical':(score>=30?'warning':'safe')});
+    renderVendors();
+  };
+  window.removeVendor = function(i){ window.vendors.splice(i,1); renderVendors(); };
+  function renderVendors(){
+    let html = '';
+    for(let i=0;i<window.vendors.length;i++){
+      const v = window.vendors[i];
+      html += `<div style="border-left:3px solid ${v.status==='critical'?'var(--red)':(v.status==='warning'?'var(--amber)':'var(--green)')};padding:12px;margin:8px 0;background:var(--bg3);"><strong>${v.name}</strong> - Risk Score: ${v.score}/100<button onclick="removeVendor(${i})" style="float:right;">X</button></div>`;
+    }
+    document.getElementById('vt-list').innerHTML = html;
+  }
+  renderVendors();
+}
+
+// ============================================================
+// AI TOOLS (Claude API)
+// ============================================================
+
+async function callClaude(prompt, systemPrompt){
+  if(!appState.apiKey) throw new Error('No API key');
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type':'application/json', 'x-api-key':appState.apiKey, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true' },
+    body: JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:2000, system:systemPrompt || 'You are a professional business consultant. Provide clear, well-structured output.', messages:[{role:'user',content:prompt}] })
+  });
+  if(!res.ok) throw new Error('API error');
+  const d = await res.json();
+  return d.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+}
+
+function renderAIContractTool(container){
+  container.innerHTML = `<h2>⚖️ ClaraLex — Contract Risk Summariser</h2><textarea id="ai-contract-text" style="width:100%;min-height:150px;background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--rad);padding:12px;" placeholder="Paste contract text here..."></textarea><button class="btn-primary" style="margin-top:16px;" onclick="runAIContract()">Analyse Contract</button><div id="ai-contract-output" style="margin-top:20px;"></div>`;
+  window.runAIContract = async function(){
+    const text = document.getElementById('ai-contract-text').value;
+    if(!text) return;
+    const btn = event.target;
+    btn.disabled = true; btn.textContent = 'Analysing...';
+    try {
+      const result = await callClaude(`Analyse this contract for business risk. Identify 5-8 key clauses with risk levels and negotiation tips.\n\nContract:\n${text}`, 'You are a contract risk analyst.');
+      document.getElementById('ai-contract-output').innerHTML = `<div style="background:var(--bg2);border-radius:var(--rad-lg);padding:20px;white-space:pre-wrap;">${result.replace(/\n/g,'<br>')}</div>`;
+      markUsed();
+    } catch(e){ alert('Error: '+e.message); }
+    btn.disabled = false; btn.textContent = 'Analyse Contract';
+  };
+}
+
+function renderAICashflowTool(container){
+  container.innerHTML = `<h2>📈 FlowCast — Cash Flow Forecast</h2><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;"><input type="number" id="cf-open" placeholder="Opening balance" value="45000"><input type="number" id="cf-rev" placeholder="Monthly revenue" value="48500"><input type="number" id="cf-exp" placeholder="Monthly expenses" value="47000"></div><button class="btn-primary" onclick="runAICashflow()">Generate Forecast</button><div id="ai-cashflow-output" style="margin-top:20px;"></div>`;
+  window.runAICashflow = async function(){
+    const open = document.getElementById('cf-open').value;
+    const rev = document.getElementById('cf-rev').value;
+    const exp = document.getElementById('cf-exp').value;
+    const btn = event.target;
+    btn.disabled = true; btn.textContent = 'Generating...';
+    try {
+      const result = await callClaude(`Create a 3-month cash flow forecast. Opening: $${open}. Monthly revenue: $${rev}. Monthly expenses: $${exp}. Include month-by-month table and 3 recommendations.`, 'You are a financial analyst.');
+      document.getElementById('ai-cashflow-output').innerHTML = `<div style="background:var(--bg2);border-radius:var(--rad-lg);padding:20px;white-space:pre-wrap;">${result.replace(/\n/g,'<br>')}</div>`;
+      markUsed();
+    } catch(e){ alert('Error: '+e.message); }
+    btn.disabled = false; btn.textContent = 'Generate Forecast';
+  };
+}
+
+function renderAIGenericTool(container, toolId, name, description, fields){
+  container.innerHTML = `<h2>${name}</h2><p style="color:var(--text3);margin-bottom:16px;">${description}</p>${fields.map((f,i)=>`<div class="input-group"><label>${f}</label><input type="text" id="ai-${toolId}-${i}" style="width:100%;padding:10px;background:var(--bg3);border:1px solid var(--bdr);border-radius:var(--rad);"></div>`).join('')}<button class="btn-primary" onclick="runAIGeneric_${toolId}()">Generate</button><div id="ai-${toolId}-output" style="margin-top:20px;"></div>`;
+  window[`runAIGeneric_${toolId}`] = async function(){
+    const vals = fields.map((_,i)=>document.getElementById(`ai-${toolId}-${i}`).value);
+    if(!vals[0]){ alert('Please fill required fields'); return; }
+    const btn = event.target;
+    btn.disabled = true; btn.textContent = 'Generating...';
+    try {
+      const result = await callClaude(`Create a professional ${name} output based on:\n${fields.map((f,i)=>`${f}: ${vals[i]}`).join('\n')}`, `You are a ${toolId} specialist. Provide clear, actionable output.`);
+      document.getElementById(`ai-${toolId}-output`).innerHTML = `<div style="background:var(--bg2);border-radius:var(--rad-lg);padding:20px;white-space:pre-wrap;">${result.replace(/\n/g,'<br>')}</div>`;
+      markUsed();
+    } catch(e){ alert('Error: '+e.message); }
+    btn.disabled = false; btn.textContent = 'Generate';
+  };
+}
+
+// Build landing grid
+function buildLandingGrid(){
+  const grid = document.getElementById('landing-tools-grid');
+  if(grid){
+    grid.innerHTML = ALL_TOOLS.map(t => `<div class="tool-card" onclick="showView('gate')"><div style="font-size:28px;margin-bottom:8px;">${t.icon}</div><div class="tool-name">${t.name}</div><div class="tool-desc">${t.category}</div></div>`).join('');
+  }
+}
+
+// Initialize on load
+const saved = loadState();
+if(saved && saved.apiKey){ appState = saved; if(document.getElementById('view-dash')) initDashboard(); }
+buildLandingGrid();
+initPayPalButtons();
+</script>
+</body>
+</html>
